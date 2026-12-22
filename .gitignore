@@ -1,0 +1,33 @@
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Frontend
+node_modules/
+dist/
+.vite-cache/
+
+# IDE
+.vscode/
+.idea/
+
+# Logs and local databases
+*.log
+*.db
+*.sqlite3
+
+# Raw evaluation reports
+/backend/eval*.json
+
+# Supplied dataset (remove this rule if redistribution is permitted)
+/data/
