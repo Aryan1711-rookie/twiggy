@@ -1,7 +1,8 @@
 from fastapi import (
     APIRouter,
     Depends,
-    HTTPException
+    HTTPException,
+    Query
 )
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,7 +12,7 @@ from app.database import get_db
 from app.dependencies import get_current_user
 
 from app.schemas.restaurant import (
-    RestaurantSearchRequest,
+    BrowseSearchRequest,
     SearchResponse,
     MenuResponse
 )
@@ -22,6 +23,7 @@ from app.services.restaurant import (
 )
 
 from app.guardrails.food import FoodSafetyError
+from app.schemas.auth import Diet
 
 
 router = APIRouter(
@@ -35,7 +37,7 @@ router = APIRouter(
     response_model=SearchResponse
 )
 async def search(
-    filters: RestaurantSearchRequest,
+    filters: BrowseSearchRequest,
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user)
 ):
@@ -60,6 +62,8 @@ async def search(
 )
 async def restaurant_menu(
     restaurant_id: str,
+    diet: Diet | None = Query(default=None),
+    excluded_allergens: list[str] | None = Query(default=None),
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user)
 ):
@@ -68,7 +72,9 @@ async def restaurant_menu(
         result = await get_menu(
             db,
             user,
-            restaurant_id
+            restaurant_id,
+            requested_diet=diet,
+            excluded_allergens=excluded_allergens
         )
 
     except FoodSafetyError as error:

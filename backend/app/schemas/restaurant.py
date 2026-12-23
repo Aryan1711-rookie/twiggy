@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel, Field, model_validator
 
 from app.schemas.auth import Diet
@@ -59,6 +61,19 @@ class RestaurantSearchRequest(BaseModel):
         return self
 
 
+class BrowseSearchRequest(RestaurantSearchRequest):
+    """REST-only discovery filters; MCP's existing typed contract is unchanged."""
+    min_price: int | None = Field(default=None, ge=0)
+    sort_by: Literal["recommended", "price", "rating", "eta"] = "recommended"
+
+    @model_validator(mode="after")
+    def validate_price_range(self):
+        if self.min_price is not None and self.max_price is not None:
+            if self.min_price > self.max_price:
+                raise ValueError("Minimum price cannot exceed maximum price")
+        return self
+
+
 class RestaurantResponse(BaseModel):
 
     id: str
@@ -67,6 +82,7 @@ class RestaurantResponse(BaseModel):
     cuisine: str
     rating: float
     is_open: bool
+    
 
 
 class DishResponse(BaseModel):

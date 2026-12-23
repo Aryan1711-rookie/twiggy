@@ -71,13 +71,14 @@ def catalogue_reply(user, constraints, name, result):
         )
 
     lines = ["Here are matching options from the catalogue:"]
-    for option in options:
+    for i, option in enumerate(options):
+        label = chr(ord('A') + i)
         lines.append(
-            f"- {option['name']} × {option['quantity']} at "
+            f"{label}. {option['name']} × {option['quantity']} at "
             f"{option['restaurant_name']} — ₹{option['total_price']}, "
             f"about {option['eta_minutes']} min."
         )
         if option["total_price"] > user.budget:
             lines.append("  This is above your default budget.")
-    lines.append("Which option would you like?")
+    lines.append("Choose an option by its letter or dish name.")
     return "\n".join(lines), options

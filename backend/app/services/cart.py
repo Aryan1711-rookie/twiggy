@@ -139,6 +139,12 @@ async def update_cart(
 ):
 
     cart = await load_cart(db, user, lock=True)
+    # Validate the confirmed snapshot while holding the row lock.
+    if (
+        (request.expected_cart_id is not None and request.expected_cart_id != cart.id)
+        or (request.expected_cart_version is not None and request.expected_cart_version != cart.version)
+    ):
+        raise CartError("Cart changed since confirmation; request a fresh preview")
 
     rows = await load_cart_items(db, cart)
 

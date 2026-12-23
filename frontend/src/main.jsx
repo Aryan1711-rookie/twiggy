@@ -1,18 +1,46 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { BrowserRouter, Navigate, useLocation } from 'react-router-dom';
 import App from './App.jsx';
 import Landing from './Landing.jsx';
+import { redirectFor, resolvePage } from './routes.js';
 import './styles.css';
 import './landing.css';
+import './discovery.css';
 
 function Router() {
-  const [route, setRoute] = React.useState(window.location.hash);
-  React.useEffect(() => {
-    const change = () => { setRoute(window.location.hash); window.scrollTo(0, 0); };
-    window.addEventListener('hashchange', change);
-    return () => window.removeEventListener('hashchange', change);
-  }, []);
-  return route === '#/app' ? <App/> : <Landing/>;
+  const location = useLocation();
+  const page = resolvePage(location.pathname);
+  const inApp = page !== 'home';
+  const [visited, setVisited] = useState(inApp);
+
+  useEffect(() => {
+    if (inApp) setVisited(true);
+  }, [inApp]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+
+  const redirect = redirectFor(location);
+  return (
+    <>
+      {redirect && <Navigate to={redirect} replace />}
+      {!inApp && <Landing />}
+      {/* Keep one authenticated App mounted across all routes. */}
+      {(visited || inApp) && (
+        <div hidden={!inApp}>
+          <App page={inApp ? page : 'genie'} />
+        </div>
+      )}
+    </>
+  );
 }
 
-createRoot(document.getElementById('root')).render(<React.StrictMode><Router /></React.StrictMode>);
+createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <BrowserRouter>
+      <Router />
+    </BrowserRouter>
+  </React.StrictMode>
+);

@@ -56,7 +56,34 @@ class UserProfile(BaseModel):
         return sorted(normalized)
 
 
-class SignupRequest(UserProfile):
+def validate_catalogue_allergens(values):
+    # Use the same canonicalization and allowlist as checkout. Do not silently
+    # guess what an unknown food allergy means.
+    from app.guardrails.food import normalize_allergens, KNOWN_ALLERGENS
+    normalized = normalize_allergens(values)
+    unknown = normalized - KNOWN_ALLERGENS
+    if unknown:
+        raise ValueError("Cannot verify allergens: " + ", ".join(sorted(unknown)))
+    return sorted(normalized)
+
+
+class ValidatedUserProfile(UserProfile):
+    @field_validator("allergens")
+    @classmethod
+    def validate_known_allergens(cls, values):
+        return validate_catalogue_allergens(values)
+
+
+class AllergenUpdateRequest(BaseModel):
+    allergens: list[str]
+
+    @field_validator("allergens")
+    @classmethod
+    def validate_known_allergens(cls, values):
+        return validate_catalogue_allergens(values)
+
+
+class SignupRequest(ValidatedUserProfile):
 
     name: str = Field(min_length=1, max_length=100)
     email: EmailStr
@@ -74,7 +101,7 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=1, max_length=128)
 
 
-class EvalTokenRequest(UserProfile):
+class EvalTokenRequest(ValidatedUserProfile):
     pass
 
 

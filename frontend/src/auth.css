@@ -1,0 +1,68 @@
+/* Sign-in screen. Everything is scoped to .ta-page. */
+@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap');
+.ta-page{--leaf:#17422b;--rice:#fffdf8;--turmeric:#f6b21b;--chilli:#b8321f;--mint:#e9f0df;--ink:#23291f;--muted:#5d6656;--line:#d6dccb;
+  display:grid;grid-template-columns:1.05fr 1fr;min-height:100dvh;background:var(--rice);color:var(--ink);font-family:Figtree,system-ui,sans-serif;text-align:left}
+.ta-page *{box-sizing:border-box}
+.ta-page h1,.ta-page h2,.ta-page p,.ta-page ul{margin:0;padding:0}
+.ta-page h1,.ta-page h2{font-family:'Young Serif',Georgia,serif;font-weight:400;letter-spacing:-.01em}
+.ta-page button,.ta-page input,.ta-page select{font:inherit}
+.ta-page button{cursor:pointer}.ta-page button:disabled{cursor:wait;opacity:.65}
+.ta-page :is(button,input,select,summary):focus-visible{outline:3px solid var(--turmeric);outline-offset:2px}
+
+.ta-story{position:sticky;top:0;height:100dvh;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:32px clamp(24px,4vw,56px);color:var(--rice);background:var(--leaf)}
+.ta-photos{position:absolute;inset:0}
+.ta-photos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:translateX(100%);visibility:hidden}
+.ta-photos img.is-on,.ta-photos img.is-past{visibility:visible;transition:transform .8s ease-in-out}
+.ta-photos img.is-on{transform:none}.ta-photos img.is-past{transform:translateX(-100%)}
+.ta-photos::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,32,21,.65),rgba(10,32,21,.2) 30%,rgba(10,32,21,.92) 72%)}
+.ta-page .ta-motion{position:absolute;z-index:2;top:24px;right:24px;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(15,47,31,.86);color:var(--rice)}
+.ta-brand,.ta-story-copy{position:relative;z-index:1}
+.ta-story-copy{pointer-events:none}
+.ta-brand{display:flex;align-items:center;gap:9px;font:400 28px 'Young Serif',Georgia,serif}
+.ta-brand span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--chilli)}
+.ta-brand small{font:600 13px Figtree,sans-serif;align-self:flex-end;margin-bottom:5px}
+.ta-page .ta-story h1{color:var(--rice);font-size:clamp(46px,5.5vw,76px);line-height:1.04}
+.ta-page .ta-story p{margin:18px 0;max-width:40ch;font-size:17px;line-height:1.6;color:#e6eee1}
+.ta-page .ta-story ul{list-style:none;display:grid;gap:10px;margin-bottom:24px}
+.ta-story li{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
+.ta-story li svg{color:var(--turmeric);flex:none}
+.ta-story-copy>small{font-size:13px;color:#c2d3bd}
+.ta-brand {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+.ta-body{display:grid;place-items:center;padding:48px 24px}
+.ta-card{width:100%;max-width:440px}
+.ta-page .ta-card h2{font-size:36px;color:var(--leaf)}
+.ta-page .ta-sub{margin:8px 0 24px;color:var(--muted)}
+.ta-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:5px;margin-bottom:22px;background:var(--mint);border-radius:99px}
+.ta-page .ta-tabs button{border:0;border-radius:99px;padding:10px;background:transparent;color:var(--leaf);font-weight:700;font-size:14px}
+.ta-page .ta-tabs button.active{background:var(--leaf);color:var(--rice)}
+.ta-notice,.ta-error{padding:12px 16px;margin-bottom:16px;border-radius:12px;font-size:14px;line-height:1.5}
+.ta-notice{background:#fff0c9;color:#5c4200}.ta-error{background:#fbe3de;color:#8c2314}
+.ta-page form,.ta-page details[open]{display:grid;gap:16px}
+.ta-page form label{display:grid;gap:6px;margin:0;font-size:14px;font-weight:600;min-width:0}
+.ta-page form input:not([type=checkbox]),.ta-page form select{width:100%;height:48px;margin:0;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-size:16px;font-weight:400}
+.ta-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ta-page fieldset{border:0;margin:0;padding:0;min-width:0}
+.ta-page legend{padding:0;margin-bottom:8px;font-size:14px;font-weight:600}
+.ta-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ta-page form label.ta-chip{display:flex;align-items:center;gap:8px;padding:8px 14px;border:1.5px solid var(--line);border-radius:99px;font-weight:500;cursor:pointer}
+.ta-page form label.ta-chip:has(:checked){background:#fbe3de;border-color:var(--chilli)}
+.ta-chip input{margin:0;accent-color:var(--chilli)}
+.ta-page summary{cursor:pointer;font-size:14px;color:var(--muted)}
+.ta-page .ta-submit{display:flex;justify-content:center;align-items:center;gap:10px;width:100%;margin-top:4px;padding:15px;border:0;border-radius:99px;background:var(--turmeric);color:#251a02;font-weight:700;font-size:16px}
+.ta-page .ta-submit:hover:not(:disabled){background:#ffc440}
+
+.ta-page .ta-locate{display:flex;justify-content:center;align-items:center;gap:8px;padding:12px;border:1.5px solid var(--leaf);border-radius:12px;background:transparent;color:var(--leaf);font-weight:700;font-size:14px}
+.ta-page .ta-location-note{font-size:13px;line-height:1.5;color:var(--muted)}
+@media(max-width:860px){
+  .ta-page{grid-template-columns:1fr;align-content:start}
+  .ta-story{position:relative;height:340px;padding:24px}
+  .ta-page .ta-story h1{font-size:44px}
+  .ta-page .ta-story p,.ta-page .ta-story ul,.ta-page .ta-story-copy>small{display:none}
+  .ta-body{padding:32px 20px}
+}
+@media(max-width:420px){.ta-row{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.ta-photos img{transition:none!important}}

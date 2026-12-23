@@ -1,6 +1,6 @@
 import re
 
-from app.guardrails.food import normalize_allergens
+from app.guardrails.food import normalize_allergens, KNOWN_ALLERGENS
 
 
 DIET_RANK = {
@@ -134,10 +134,23 @@ def capture_text_constraints(state, message):
     )
 
 
+class InvalidAllergenFilter(ValueError):
+    pass
+
+
 def apply_constraints(state, arguments):
-
+    # A malformed model-generated allergen must never poison conversation state.
+    # Reject it before any write; do not silently remove the requested exclusion.
+    incoming = arguments.get("excluded_allergens")
+    if incoming is not None:
+        if not isinstance(incoming, list) or any(not isinstance(x, str) for x in incoming):
+            raise InvalidAllergenFilter("Allergen exclusions must be a list of known allergens")
+        unknown = normalize_allergens(incoming) - KNOWN_ALLERGENS
+        if unknown:
+            raise InvalidAllergenFilter("Cannot verify allergen: " + ", ".join(sorted(unknown)))
+    existing = normalize_allergens(state.get("excluded_allergens", [])) - KNOWN_ALLERGENS
+    if existing:
+        raise InvalidAllergenFilter("Cannot verify saved allergen restrictions")
     remember_constraints(state, arguments)
-
     arguments.update(state)
-
     return arguments

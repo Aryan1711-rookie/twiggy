@@ -71,4 +71,7 @@ async def health():
         "service": "twiggy-commerce"
     }
 
+from app.api.groq_voice import router as groq_voice_router
+app.include_router(groq_voice_router)
+
 app.mount("/", mcp_http_app)

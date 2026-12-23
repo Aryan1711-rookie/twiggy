@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+
+  <circle cx="32" cy="32" r="32" fill="#B93424"></circle>
+
+  <g fill="none" stroke="#FFF8EB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+
+    <!-- Fork -->
+    <path d="M17 14V26 Q17 32 25 32 Q33 32 33 26V14
+             M25 14V50"></path>
+
+    <!-- Knife -->
+    <path d="M46 14 Q38 20 38 33 H46
+             M46 14V50"></path>
+
+  </g>
+</svg>

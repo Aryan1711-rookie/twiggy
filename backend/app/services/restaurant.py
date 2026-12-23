@@ -106,6 +106,10 @@ async def search_restaurants(
             Dish.name.ilike(f"%{filters.dish_name}%")
         )
 
+    min_price = getattr(filters, "min_price", None)
+    if min_price is not None:
+        query = query.where(Dish.price >= min_price)
+
     if filters.max_price is not None:
         query = query.where(
             Dish.price <= filters.max_price
@@ -167,19 +171,23 @@ async def search_restaurants(
 
         grouped_dishes[restaurant.id].append(result)
 
-    matches = []
+    sort_by = getattr(filters, "sort_by", "recommended")
 
-    for restaurant_id, dishes in grouped_dishes.items():
-
-        dishes.sort(
-            key=lambda d: (
-                not d.within_default_budget,
-                -d.rating,
-                d.eta_minutes,
-                d.total_price,
-                d.id
-            )
+    def dish_key(d):
+        if sort_by == "price":
+            return (d.total_price, -d.rating, d.eta_minutes, d.id)
+        if sort_by == "rating":
+            return (-d.rating, d.total_price, d.eta_minutes, d.id)
+        if sort_by == "eta":
+            return (d.eta_minutes, d.total_price, -d.rating, d.id)
+        return (
+            not d.within_default_budget, -d.rating,
+            d.eta_minutes, d.total_price, d.id
         )
+
+    matches = []
+    for restaurant_id, dishes in grouped_dishes.items():
+        dishes.sort(key=dish_key)
 
         matches.append(
             RestaurantMatch(
@@ -191,14 +199,18 @@ async def search_restaurants(
             )
         )
 
-    matches.sort(
-        key=lambda item: (
-            not item.dishes[0].within_default_budget,
-            -item.dishes[0].rating,
-            item.dishes[0].eta_minutes,
-            -item.restaurant.rating
+    if sort_by == "recommended":
+        # Preserve the existing MCP/default search ordering.
+        matches.sort(
+            key=lambda item: (
+                not item.dishes[0].within_default_budget,
+                -item.dishes[0].rating,
+                item.dishes[0].eta_minutes,
+                -item.restaurant.rating
+            )
         )
-    )
+    else:
+        matches.sort(key=lambda item: (dish_key(item.dishes[0]), item.restaurant.id))
 
     return SearchResponse(
         matched_restaurants=len(matches),
@@ -213,7 +225,9 @@ async def search_restaurants(
 async def get_menu(
     db: AsyncSession,
     user: User,
-    restaurant_id: str
+    restaurant_id: str,
+    requested_diet: str | None = None,
+    excluded_allergens: list[str] | None = None
 ) -> MenuResponse | None:
 
     restaurant = await db.get(
@@ -237,7 +251,7 @@ async def get_menu(
             orderable=False
         )
 
-    constraints = build_constraints(user)
+    constraints = build_constraints(user, requested_diet, excluded_allergens)
 
     dishes = (
         await db.scalars(

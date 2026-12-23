@@ -144,7 +144,9 @@ async def add_to_cart(
     diet: Diet | None = None,
     excluded_allergens: list[str] | None = None,
     max_total: int | None = None,
-    max_eta_minutes: int | None = None
+    max_eta_minutes: int | None = None,
+    expected_cart_id: UUID | None = None,
+    expected_cart_version: int | None = None,
 ) -> CartResponse:
 
     """Modify the user's cart.
@@ -152,7 +154,7 @@ async def add_to_cart(
     add increases quantity.
     set replaces quantity.
     remove removes the dish.
-    clear empties the cart.
+    clear empties the cart. For confirmed clears/edits, provide expected_cart_id and expected_cart_version from view_cart to reject stale carts.
 
     Preserve the user's explicit budget and safety constraints.
     """
@@ -164,7 +166,9 @@ async def add_to_cart(
         diet=diet,
         excluded_allergens=excluded_allergens or [],
         max_total=max_total,
-        max_eta_minutes=max_eta_minutes
+        max_eta_minutes=max_eta_minutes,
+        expected_cart_id=expected_cart_id,
+        expected_cart_version=expected_cart_version,
     )
 
     async with authenticated_session(ctx) as (db, user):

@@ -15,6 +15,8 @@ class CartUpdateRequest(BaseModel):
         "clear"
     ] = "add"
 
+    expected_cart_id: UUID | None = None
+    expected_cart_version: int | None = Field(default=None, ge=0)
     dish_id: str | None = None
 
     quantity: int = Field(default=1, ge=0, le=100)

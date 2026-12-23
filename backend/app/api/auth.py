@@ -16,8 +16,10 @@ from app.schemas.auth import (
     SignupRequest,
     LoginRequest,
     TokenResponse,
-    ProfileResponse
+    ProfileResponse, AllergenUpdateRequest
 )
+
+from app.services.cart import load_cart
 
 from app.services.auth import (
     hash_password,
@@ -127,4 +129,20 @@ async def get_profile(
     user: User = Depends(get_current_user)
 ):
 
+    return user
+
+@router.patch("/me/allergens", response_model=ProfileResponse)
+async def update_my_allergens(
+    data: AllergenUpdateRequest,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    # Only the authenticated user is modified. Lock and bump their cart
+    # version to invalidate outstanding previews when restrictions change.
+    # Preserve all existing cart items and order history.
+    if sorted(user.allergens) != data.allergens:
+        cart = await load_cart(db, user, lock=True)
+        user.allergens = data.allergens
+        cart.version += 1
+        await db.commit()
     return user
