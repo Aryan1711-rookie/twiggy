@@ -1,3 +1,5 @@
+import { apiUrl } from "./apiBase.mjs";
+
 export function microphoneSupport(host = globalThis) {
   return Boolean(host.isSecureContext !== false &&
     host.navigator?.mediaDevices?.getUserMedia && host.MediaRecorder);
@@ -10,7 +12,7 @@ export async function requestTranscript(blob, language, token, signal, fetcher =
   const form = new FormData();
   form.append('file', blob, 'recording.' + extension);
   form.append('language', language === 'hi-IN' ? 'hi' : language === 'en-IN' ? 'en' : 'auto');
-  const response = await fetcher('/api/voice/transcribe', {
+  const response = await fetcher(apiUrl('/api/voice/transcribe'), {
     method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: form, signal,
   });
   const data = await response.json().catch(() => ({}));

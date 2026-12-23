@@ -6,6 +6,8 @@ from contextlib import (
 )
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from app.deployment import frontend_origins
 
 from app.database import engine
 
@@ -47,6 +49,15 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=frontend_origins(),
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "Accept"],
+    expose_headers=["Retry-After"],
+)
 
 app.include_router(auth_router)
 app.include_router(eval_router)

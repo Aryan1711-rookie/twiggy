@@ -1,0 +1,28 @@
+{
+  "rewrites": [
+    {
+      "source": "/genie",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/food",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/restaurants",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/cart",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/app",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/app/:path*",
+      "destination": "/index.html"
+    }
+  ]
+}

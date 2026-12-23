@@ -10,6 +10,7 @@ from app.mcp.auth import (
 )
 
 from app.schemas.auth import Diet
+from app.deployment import mcp_transport_security
 
 from app.schemas.restaurant import (
     RestaurantSearchRequest,
@@ -42,7 +43,8 @@ mcp = FastMCP(
         "order and obtain user approval before placing it."
     ),
     stateless_http=True,
-    json_response=True
+    json_response=True,
+    transport_security=mcp_transport_security()
 )
 
 

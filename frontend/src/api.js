@@ -1,4 +1,5 @@
 import { readEvents } from './sse.mjs';
+import { apiUrl } from './apiBase.mjs';
 
 export class ApiError extends Error {
   constructor(message, status, retryAfter) {
@@ -20,14 +21,14 @@ function headers(token) {
   return { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) };
 }
 export async function api(path, token, body, signal) {
-  const response = await checkResponse(await fetch(path, {
+  const response = await checkResponse(await fetch(apiUrl(path), {
     method: body === undefined ? 'GET' : 'POST', headers: headers(token), signal,
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   }));
   return response.json();
 }
 export async function streamChat(token, message, conversationId, signal, onEvent) {
-  const response = await checkResponse(await fetch('/api/agent/chat/stream', {
+  const response = await checkResponse(await fetch(apiUrl('/api/agent/chat/stream'), {
     method: 'POST', headers: { ...headers(token), Accept: 'text/event-stream' }, signal,
     body: JSON.stringify({ message, conversation_id: conversationId || null }),
   }));
