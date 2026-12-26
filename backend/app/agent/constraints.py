@@ -51,6 +51,43 @@ def remember_constraints(state, values):
         )
 
 
+_ITEM = (
+    r"\b(?:tree[ _-]?nuts?|peanuts?|groundnuts?|nuts?|dairy|milk|lactose|"
+    r"gluten|soybean|soya|soy|eggs?|shellfish)\b"
+)
+_SEP = r"(?:\s*,\s*(?:(?:and|or)\s+)?|\s+(?:and|or|nor)\s+|\s*&\s*)"
+# A later list item must end the phrase, so "no peanuts, egg curry please"
+# does not exclude egg.
+_END = (
+    r"(?=\s*(?:$|[.,;!?&]|(?:and|or|nor|please|allerg\w*|free|under|below|"
+    r"within|in)\b))"
+)
+_LIST = rf"{_ITEM}(?:{_SEP}{_ITEM}{_END})*"
+_ALLERGEN_PHRASES = tuple(re.compile(pattern) for pattern in (
+    rf"\b(?:no|without|avoid|allergic to|allergy to)\s+(?:any\s+)?({_LIST})",
+    rf"\ballerg(?:y|ies)(?:\s+(?:is|are))?\s*:?\s+({_LIST})",
+    rf"({_ITEM}(?:{_SEP}{_ITEM})*)(?:[- ]free\b|\s+(?:se\s+)?(?:allerg|intoleran)\w*)",
+    # Hinglish: "peanut nahi", "dairy mat dalna"
+    rf"({_ITEM}(?:{_SEP}{_ITEM})*)\s+(?:nahi|nahin|mat)\b",
+))
+
+
+def stated_allergens(text):
+    """Allergens the user rules out in chat. Errs towards excluding."""
+    found = set()
+    for pattern in _ALLERGEN_PHRASES:
+        for phrase in pattern.findall(text.lower()):
+            for item in re.findall(_ITEM, phrase):
+                if re.match(r"tree", item):
+                    item = "tree_nut"
+                elif item in {"nut", "nuts"}:
+                    item = "nuts"
+                elif item == "lactose":
+                    item = "dairy"
+                found.add(item)
+    return sorted(normalize_allergens(list(found)))
+
+
 def capture_text_constraints(state, message):
 
     text = message.lower()
@@ -104,29 +141,7 @@ def capture_text_constraints(state, message):
             {"diet": "veg"}
         )
 
-    allergens = []
-
-    for allergen in [
-        "peanut",
-        "peanuts",
-        "dairy",
-        "milk",
-        "gluten",
-        "soy",
-        "egg",
-        "eggs",
-        "shellfish",
-        "tree nuts",
-        "nuts"
-    ]:
-
-        pattern = (
-            rf"(?:no|without|allergic to)\s+{re.escape(allergen)}\b"
-            rf"|{re.escape(allergen)}[- ]free"
-        )
-
-        if re.search(pattern, text):
-            allergens.append(allergen)
+    allergens = stated_allergens(text)
 
     remember_constraints(
         state,

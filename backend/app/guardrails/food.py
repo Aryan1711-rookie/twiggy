@@ -28,6 +28,7 @@ ALLERGEN_ALIASES = {
     "eggs": "egg",
     "soya": "soy",
     "soybean": "soy",
+    "lactose": "dairy",
     "tree nuts": "tree_nut",
     "tree_nuts": "tree_nut",
     "tree nut": "tree_nut"

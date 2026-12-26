@@ -131,9 +131,31 @@ CONFIRMATIONS = {
     "haan",
     "yeah",
     "yupp",
-    "yup"
+    "yup",
+    "yes confirm",
+    "yes confirm order",
+    "yes place order",
+    "yes place the order",
+    "yes place it",
+    "yes go ahead",
+    "confirm the order",
+    "sure place it",
+    "ok place it",
+    "ok place the order",
+    "haan ji",
+    "haan kar do",
+    "haan order kar do",
+    "haan confirm"
+}
 
-
+# Friendly but not explicit: keep the preview and ask for a clear "yes".
+SOFT_ACKNOWLEDGEMENTS = {
+    "ok",
+    "okay",
+    "sure",
+    "fine",
+    "theek hai",
+    "thik hai"
 }
 
 REJECTIONS = {
@@ -250,6 +272,9 @@ async def run_agent(
     original_message = message
     prefix, message = split_info_order(message, route_non_commerce)
     normalized = message.lower().strip().rstrip(".!?")
+
+    # "yes, place the order" and "yes place the order" are the same answer.
+    approval = " ".join(normalized.replace(",", " ").split())
 
     def finish(reply, order=None):
         if prefix:
@@ -554,7 +579,7 @@ async def run_agent(
 
             # Handle explicit user approval in Python
 
-            if normalized in CONFIRMATIONS and state.pending:
+            if approval in CONFIRMATIONS and state.pending:
 
                 pending = state.pending
 
@@ -617,7 +642,7 @@ async def run_agent(
                     order=order
                 )
 
-            if normalized in REJECTIONS and state.pending:
+            if approval in REJECTIONS and state.pending:
 
                 state.pending = None
 
@@ -625,14 +650,26 @@ async def run_agent(
                     "Okay, I haven't placed your order."
                 )
 
+            if approval in SOFT_ACKNOWLEDGEMENTS and state.pending:
+                # Re-send the preview so the UI keeps its approval card.
+                await emit("preview", {
+                    key: state.pending[key]
+                    for key in ("cart", "expires_at", "requires_additional_confirmation")
+                })
+                cart = state.pending["cart"]
+                return finish(
+                    "I haven't placed the order yet. Reply \"yes\" to continue.\n\n"
+                    + preview_message(state.pending)
+                )
+
             # Accepting a memory suggestion is NOT order approval. Re-check the
             # menu and prepare a new preview; a later yes is required to place.
-            if normalized in REJECTIONS and state.memory_offer:
+            if approval in REJECTIONS and state.memory_offer:
                 state.memory_offer = None
                 state.memory_offer_expires = 0.0
                 return finish("Okay, I haven't changed your cart or placed an order.")
 
-            if normalized in CONFIRMATIONS and state.memory_offer:
+            if approval in CONFIRMATIONS and state.memory_offer:
                 plan = state.memory_offer
                 expired = time.monotonic() >= state.memory_offer_expires
                 state.memory_offer = None
@@ -647,12 +684,12 @@ async def run_agent(
                 })
                 return await handle_memory(plan, prepare=True)
 
-            if normalized in REJECTIONS and state.displayed_options:
+            if approval in REJECTIONS and state.displayed_options:
                 state.displayed_options = []
                 state.displayed_options_expires = 0.0
                 return finish("Okay, no option was added and no order was placed.")
 
-            if normalized in CONFIRMATIONS:
+            if approval in CONFIRMATIONS:
                 if state.displayed_options and time.monotonic() < state.displayed_options_expires:
                     return finish("Which displayed option would you like? Reply with its letter or dish name.")
                 state.displayed_options = []

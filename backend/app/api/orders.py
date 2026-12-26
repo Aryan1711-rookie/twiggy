@@ -30,6 +30,7 @@ from app.services.order_lifecycle import (
 )
 
 from app.services.cart import CartError
+from app.services.order import preview_order, place_order, CheckoutError
 from app.guardrails.food import FoodSafetyError
 
 
