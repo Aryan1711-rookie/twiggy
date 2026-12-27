@@ -1,0 +1,17 @@
+.group-share{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:14px}
+.group-share h3{display:flex;gap:8px;align-items:center;margin:0 0 8px}
+.group-share p{color:var(--muted);margin:0 0 10px}
+.group-share ul{padding-left:18px}
+.group-link{display:flex;gap:8px}
+.group-link input{flex:1;min-width:0;padding:8px;border:1px solid var(--line);border-radius:8px}
+.group-actions{display:flex;gap:12px;align-items:center}
+.group-page{max-width:640px;margin:0 auto;padding:24px 16px}
+.group-page section{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px 0}
+.group-page label{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.group-page input:not([type=checkbox]),.group-page select{padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit}
+.group-page fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.group-page .chip{flex-direction:row;align-items:center;gap:6px;margin:0;text-transform:capitalize}
+.group-page ul{list-style:none;padding:0;margin:0}
+.group-page li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.group-page li small{display:block;color:var(--muted)}
+.group-page button{padding:8px 16px}

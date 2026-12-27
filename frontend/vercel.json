@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/group/:token",
+      "destination": "/index.html"
+    },
+    {
       "source": "/genie",
       "destination": "/index.html"
     },

@@ -8,13 +8,15 @@ from uuid import uuid4
 from pathlib import Path
 
 import httpx
-
+import os
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT / "data"
 
-BASE_URL = "http://127.0.0.1:8000"
-
+BASE_URL = os.getenv(
+    "TWIGGY_API_URL",
+    "http://127.0.0.1:8000"
+).rstrip("/")
 
 DIET_COMPATIBILITY = {
     "veg": {"veg"},

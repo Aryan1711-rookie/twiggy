@@ -49,3 +49,14 @@ Deterministic handlers cover greetings, named orders, quantity changes, confirma
 
 - In-memory conversation state keeps the design simple but limits it to one instance.
 - Python renders previews and option lists, which prevents invented prices but overrides some model wording, including a clarifying question asked after a search.
+
+## Group orders
+
+Guests add to the host's cart, so there is still one owner for every cart and order.
+
+- The link holds a random 192-bit token. The database stores only its SHA-256 hash.
+- A link grants two actions: view the restaurant menu and add items. Preview, place, edit and profile routes still need the host's login.
+- Each dish is checked in code against the host's diet and allergens (plus any stated for this cart) and the guest's own.
+- Guest responses omit the host's address, budget and dietary profile. The filtered menu can still hint at the host's restrictions.
+- Adds lock the cart row and are capped at 30 items per link. Each add bumps the cart version, which invalidates an earlier preview.
+- Guest diet and allergies are not stored. They filter that guest's own additions only.

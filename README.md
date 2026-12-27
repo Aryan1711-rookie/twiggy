@@ -118,3 +118,11 @@ _Not yet run. Fill in from the `summary` block of `eval_results.json`._
 - The server cannot prove a human approved an order placed by a third-party MCP client.
 - Restaurant availability uses the dataset's `is_open` flag, not `open_hours`.
 - Order tracking is polled by the web app, not pushed.
+
+## Group orders
+
+1. Add one dish to your cart, open **Cart** and choose **Create share link**.
+2. Friends open the link without signing up, enter a name, diet and allergies, and add dishes.
+3. Your cart updates live. Only you can preview and place the order.
+
+A link lasts two hours. It stops working when you close it, create a new one, or place an order.

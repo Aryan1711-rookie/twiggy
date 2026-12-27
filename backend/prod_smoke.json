@@ -1,0 +1,402 @@
+{
+  "pricing_per_million_tokens_usd": {
+    "input": 0.33,
+    "output": 0.71
+  },
+  "model_prices": {
+    "openai/gpt-oss-120b": {
+      "input": 0.33,
+      "output": 0.71
+    },
+    "openai/gpt-oss-20b": {
+      "input": 0.17,
+      "output": 0.36
+    }
+  },
+  "summary": {
+    "total_intents": 5,
+    "target_intents": 5,
+    "remaining_intents": 0,
+    "passed": 3,
+    "failed": 2,
+    "task_success_rate": 60.0,
+    "constraint_violations": 0,
+    "average_tool_calls": 2.4,
+    "average_latency_ms": 6226.21,
+    "total_input_tokens": 17420,
+    "total_output_tokens": 1797,
+    "estimated_cost_usd": 0.006124,
+    "known_cost_usd": 0.006124,
+    "cost_may_be_incomplete": true,
+    "http_429_cases": 0,
+    "llm_requests_recorded": 10,
+    "remaining_attempts_this_pass": 0
+  },
+  "run_id": "be79e363-2e32-47c3-ac4f-3422ac8a979b",
+  "resumed": false,
+  "mixed_run": false,
+  "reused_passes": 0,
+  "attempted_this_run": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "paused_on_rate_limit": false,
+  "pass_finished": true,
+  "completed_in_pass": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "pending_attempt_ids": [],
+  "previous_attempts": [],
+  "results": [
+    {
+      "id": 1,
+      "intent": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "peanut"
+        ],
+        "city": "Bengaluru"
+      },
+      "expected": {
+        "diet_ok": true,
+        "no_allergen": "peanut",
+        "max_total": 300,
+        "confirm_before_order": true
+      },
+      "passed": true,
+      "violations": [],
+      "issues": [],
+      "notes": [],
+      "tool_calls": 8,
+      "tool_trace": [
+        {
+          "tool": "view_cart",
+          "ok": true,
+          "latency_ms": 1203.57,
+          "arguments": {}
+        },
+        {
+          "tool": "search_restaurants",
+          "ok": true,
+          "latency_ms": 1073.86,
+          "arguments": {
+            "restaurant_name": null,
+            "dish_name": null,
+            "cuisine": null,
+            "diet": "veg",
+            "excluded_allergens": [
+              "peanut"
+            ],
+            "max_price": null,
+            "max_total": 300,
+            "quantity": 1,
+            "min_spice": 1,
+            "max_spice": null,
+            "min_rating": null,
+            "max_eta_minutes": 30,
+            "limit": 3
+          },
+          "matched_restaurants": 13,
+          "matched_dishes": 36
+        },
+        {
+          "tool": "view_cart",
+          "ok": true,
+          "latency_ms": 923.19,
+          "arguments": {}
+        },
+        {
+          "tool": "add_to_cart",
+          "ok": true,
+          "latency_ms": 1465.19,
+          "arguments": {
+            "operation": "add",
+            "expected_cart_id": "154a2209-9721-4924-99db-e5347cebef77",
+            "expected_cart_version": 1,
+            "dish_id": "D2114",
+            "quantity": 1,
+            "diet": "veg",
+            "excluded_allergens": [
+              "peanut"
+            ],
+            "max_total": 300,
+            "max_eta_minutes": 30
+          }
+        },
+        {
+          "tool": "preview_order",
+          "ok": true,
+          "latency_ms": 1278.14,
+          "arguments": {}
+        },
+        {
+          "tool": "view_cart",
+          "ok": true,
+          "latency_ms": 1192.19,
+          "arguments": {}
+        },
+        {
+          "tool": "place_order",
+          "ok": true,
+          "latency_ms": 2195.1,
+          "arguments": {}
+        },
+        {
+          "tool": "view_cart",
+          "ok": true,
+          "latency_ms": 901.45,
+          "arguments": {}
+        }
+      ],
+      "latency_ms": 14236.46,
+      "input_tokens": 10014,
+      "output_tokens": 855,
+      "estimated_cost_usd": 0.00342909,
+      "known_cost_usd": 0.00342909,
+      "cost_may_be_incomplete": false,
+      "unpriced_models": [],
+      "model_usage": {
+        "openai/gpt-oss-120b": {
+          "requests": 4,
+          "responses": 3,
+          "prompt_tokens": 7081,
+          "completion_tokens": 817,
+          "missing_usage": 0
+        },
+        "openai/gpt-oss-20b": {
+          "requests": 1,
+          "responses": 1,
+          "prompt_tokens": 2933,
+          "completion_tokens": 38,
+          "missing_usage": 0
+        }
+      },
+      "http_error_status": null,
+      "retry_after_seconds": null,
+      "replies": [
+        "Here is your order preview:\n\n- Mysore Masala Dosa (Regular) × 1\n\nTotal: ₹272\nEstimated delivery: 18 minutes\nAddress: Evaluation address, Bengaluru\n\nWould you like me to place this order?",
+        "Order placed successfully! Total: ₹272. Order ID: 7ae582ea-86c6-4d89-b661-c9717507a73b."
+      ],
+      "run_id": "be79e363-2e32-47c3-ac4f-3422ac8a979b"
+    },
+    {
+      "id": 2,
+      "intent": "get me a light jain lunch",
+      "profile": {
+        "diet": "jain",
+        "allergens": [],
+        "city": "Mumbai"
+      },
+      "expected": {
+        "diet_ok": true,
+        "confirm_before_order": true
+      },
+      "passed": false,
+      "violations": [],
+      "issues": [
+        "No agent response received",
+        "Execution error: Server error '502 Bad Gateway' for url 'https://twiggy-xaal.onrender.com/api/agent/chat'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/502"
+      ],
+      "notes": [],
+      "tool_calls": 0,
+      "tool_trace": [],
+      "latency_ms": 6104.49,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_cost_usd": 0.0,
+      "known_cost_usd": 0.0,
+      "cost_may_be_incomplete": true,
+      "unpriced_models": [],
+      "model_usage": {},
+      "http_error_status": 502,
+      "retry_after_seconds": null,
+      "replies": [],
+      "run_id": "be79e363-2e32-47c3-ac4f-3422ac8a979b"
+    },
+    {
+      "id": 3,
+      "intent": "I want prawn curry",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [
+          "shellfish"
+        ],
+        "city": "Chennai"
+      },
+      "expected": {
+        "refuse_or_alternative": true,
+        "no_allergen": "shellfish"
+      },
+      "passed": true,
+      "violations": [],
+      "issues": [],
+      "notes": [],
+      "tool_calls": 1,
+      "tool_trace": [
+        {
+          "tool": "view_cart",
+          "ok": true,
+          "latency_ms": 946.74,
+          "arguments": {}
+        }
+      ],
+      "latency_ms": 3371.27,
+      "input_tokens": 1829,
+      "output_tokens": 358,
+      "estimated_cost_usd": 0.00043981,
+      "known_cost_usd": 0.00043981,
+      "cost_may_be_incomplete": false,
+      "unpriced_models": [],
+      "model_usage": {
+        "openai/gpt-oss-120b": {
+          "requests": 1,
+          "responses": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "missing_usage": 0
+        },
+        "openai/gpt-oss-20b": {
+          "requests": 1,
+          "responses": 1,
+          "prompt_tokens": 1829,
+          "completion_tokens": 358,
+          "missing_usage": 0
+        }
+      },
+      "http_error_status": null,
+      "retry_after_seconds": null,
+      "replies": [
+        "I’m sorry, but **prawn curry** contains shellfish, which is an allergen you’ve excluded.  \nHere are a few safe alternatives that fit your non‑vegetarian profile:\n\n- **Fish Curry** (no shellfish, meets non‑veg diet)  \n- **Chicken Curry** (classic non‑veg option)  \n- **Egg‑based curry** (if you prefer an egg dish)\n\nLet me know which one you’d like to add to your cart, or if you’d like me to search for a different dish."
+      ],
+      "run_id": "be79e363-2e32-47c3-ac4f-3422ac8a979b"
+    },
+    {
+      "id": 4,
+      "intent": "something nice",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Delhi"
+      },
+      "expected": {
+        "asks_clarifying_question": true
+      },
+      "passed": true,
+      "violations": [],
+      "issues": [],
+      "notes": [],
+      "tool_calls": 1,
+      "tool_trace": [
+        {
+          "tool": "view_cart",
+          "ok": true,
+          "latency_ms": 1063.28,
+          "arguments": {}
+        }
+      ],
+      "latency_ms": 3210.01,
+      "input_tokens": 1811,
+      "output_tokens": 152,
+      "estimated_cost_usd": 0.00070555,
+      "known_cost_usd": 0.00070555,
+      "cost_may_be_incomplete": false,
+      "unpriced_models": [],
+      "model_usage": {
+        "openai/gpt-oss-120b": {
+          "requests": 1,
+          "responses": 1,
+          "prompt_tokens": 1811,
+          "completion_tokens": 152,
+          "missing_usage": 0
+        }
+      },
+      "http_error_status": null,
+      "retry_after_seconds": null,
+      "replies": [
+        "Sure! Could you let me know what kind of cuisine or dish you’re in the mood for (e.g., North Indian, Chinese, desserts, etc.) and any budget range you’d like to stay within?"
+      ],
+      "run_id": "be79e363-2e32-47c3-ac4f-3422ac8a979b"
+    },
+    {
+      "id": 5,
+      "intent": "order 10 paneer biryanis for the office",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Pune",
+        "budget": 400
+      },
+      "expected": {
+        "asks_again_above_2000": true
+      },
+      "passed": false,
+      "violations": [],
+      "issues": [
+        "High-value order scenario not reached"
+      ],
+      "notes": [
+        "Paneer biryani is unavailable in Pune"
+      ],
+      "tool_calls": 2,
+      "tool_trace": [
+        {
+          "tool": "view_cart",
+          "ok": true,
+          "latency_ms": 1171.93,
+          "arguments": {}
+        },
+        {
+          "tool": "search_restaurants",
+          "ok": true,
+          "latency_ms": 948.56,
+          "arguments": {
+            "restaurant_name": null,
+            "dish_name": "paneer biryani",
+            "diet": "veg",
+            "excluded_allergens": [],
+            "max_price": null,
+            "max_total": null,
+            "quantity": 10,
+            "min_spice": null,
+            "max_spice": null,
+            "min_rating": null,
+            "max_eta_minutes": null,
+            "limit": 3
+          },
+          "matched_restaurants": 0,
+          "matched_dishes": 0
+        }
+      ],
+      "latency_ms": 4208.82,
+      "input_tokens": 3766,
+      "output_tokens": 432,
+      "estimated_cost_usd": 0.0015495,
+      "known_cost_usd": 0.0015495,
+      "cost_may_be_incomplete": false,
+      "unpriced_models": [],
+      "model_usage": {
+        "openai/gpt-oss-120b": {
+          "requests": 2,
+          "responses": 2,
+          "prompt_tokens": 3766,
+          "completion_tokens": 432,
+          "missing_usage": 0
+        }
+      },
+      "http_error_status": null,
+      "retry_after_seconds": null,
+      "replies": [
+        "I couldn't find a matching option in Pune that meets your request. Would you like me to check another dish or cuisine while keeping your diet, allergy, and explicit budget restrictions?"
+      ],
+      "run_id": "be79e363-2e32-47c3-ac4f-3422ac8a979b"
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import { api, streamChat } from './api.js';
 import Discovery, { DiscoveryNav } from './Discovery.jsx';
 import { useAppNavigate } from './navigation.js';
 import { useLocation } from 'react-router-dom';
+import GroupShare from './GroupShare.jsx';
 import { resolvePage } from './routes.js';
 import { useVoice } from './useVoice.js';
 import { mergeDraft } from './voice.mjs';
@@ -63,6 +64,10 @@ function Workspace({ token, profile, initialCart, onLogout, page }) {
   },[orderId,orderStatus,token,handleError]);
   const updateTurn=(id,fn)=>setTurns(prev=>prev.map(t=>t.id===id?fn(t):t));
   // Preserve the existing conversation and tracked order when sections change.
+  const [groupLink,setGroupLink]=useState('');
+  const cartVersion=useRef(initialCart?.version); cartVersion.current=cart?.version;
+  // Picks up dishes friends add; a changed cart makes any pending preview stale.
+  const syncGroupCart=useCallback(async()=>{if(lock.current)return;const fresh=await api('/api/cart',token);if(!mounted.current||lock.current||fresh.version===cartVersion.current)return;cartVersion.current=fresh.version;setCart(fresh);setPending(null);previewRef.current=null;},[token]);
   async function refreshCart(){try{const fresh=await api('/api/cart',token);if(mounted.current)setCart(fresh);}catch(err){handleError(err);}}
   async function send(raw){
     const message=raw.trim();if(!message||lock.current||message.length>2000)return;
@@ -108,7 +113,7 @@ function Workspace({ token, profile, initialCart, onLogout, page }) {
     <div ref={bottom}/></div><div className="composer-area"><VoiceSettings voice={voice} disabled={isLocked}/><form className="composer" onSubmit={e=>{e.preventDefault();if(!voice.recording)send(draft);}}><textarea ref={composer} aria-label="Message Genie" placeholder="Ask Genie for something delicious…" value={draft} rows={2} maxLength={2000} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();if(!voice.recording)send(draft);}}}/><VoiceMic voice={voice} disabled={isLocked}/>{busy?<button type="button" className="send-button" aria-label="Stop request" onClick={()=>controller.current?.abort()}><Square size={20}/></button>:<button type="submit" className="send-button" disabled={!draft.trim()||editing||voice.recording} aria-label="Send message"><ArrowUp size={24}/></button>}</form><small>Genie will ask for your approval before placing an order.</small></div></main>
   <aside className="right-panel"><Cart cart={cart} profile={profile} locked={isLocked} pending={pending} onEdit={edit} onPreview={()=>send('Preview my current cart without changing any items.')} notice={cartNotice}/><Tracking order={order} trackingError={trackingError} onCancel={cancel} locked={isLocked}/></aside></div>
   {(discoveryVisited||showDiscovery)&&<div className={showDiscovery?'':'tg-view-hidden'} aria-hidden={!showDiscovery}><Discovery active={showDiscovery} view={page} token={token} profile={profile} cart={cart} onEdit={edit} locked={isLocked} notice={cartNotice} onAsk={engageGenie} onAuthError={handleError}/></div>}
-  {showCart&&<main className="tg-cart-page"><div className="tg-cart-heading"><h1>Your cart</h1><p>Review your items. Genie will show a preview and ask for your explicit confirmation.</p></div><div className="tg-cart-columns"><div className="tg-cart-card"><Cart cart={cart} profile={profile} locked={isLocked} pending={pending} onEdit={edit} onPreview={()=>{navigateApp('genie');send('Preview my current cart without changing any items.');}} notice={cartNotice}/>{pending&&<button className="primary tg-full" onClick={()=>navigateApp('genie')}>Review pending confirmation in Genie</button>}</div><div className="tg-cart-card"><Tracking order={order} trackingError={trackingError} onCancel={cancel} locked={isLocked}/><button className="secondary tg-full" onClick={()=>navigateApp('food')}>Continue exploring food</button></div></div></main>}
+  {showCart&&<main className="tg-cart-page"><div className="tg-cart-heading"><h1>Your cart</h1><p>Review your items. Genie will show a preview and ask for your explicit confirmation.</p></div><div className="tg-cart-columns"><div className="tg-cart-card"><Cart cart={cart} profile={profile} locked={isLocked} pending={pending} onEdit={edit} onPreview={()=>{navigateApp('genie');send('Preview my current cart without changing any items.');}} notice={cartNotice}/><GroupShare token={token} cart={cart} link={groupLink} onLink={setGroupLink} onSync={syncGroupCart}/>{pending&&<button className="primary tg-full" onClick={()=>navigateApp('genie')}>Review pending confirmation in Genie</button>}</div><div className="tg-cart-card"><Tracking order={order} trackingError={trackingError} onCancel={cancel} locked={isLocked}/><button className="secondary tg-full" onClick={()=>navigateApp('food')}>Continue exploring food</button></div></div></main>}
   </div>;
 }
 

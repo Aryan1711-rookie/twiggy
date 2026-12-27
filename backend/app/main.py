@@ -20,6 +20,7 @@ from app.api.orders import router as order_router
 from app.simulator.order_simulator import simulate_orders
 from app.mcp.server import mcp, mcp_http_app
 from app.api.agent import router as agent_router
+from app.api.group import router as group_router
 @asynccontextmanager
 async def lifespan(app: FastAPI):
 
@@ -65,6 +66,7 @@ app.include_router(restaurant_router)
 app.include_router(cart_router)
 app.include_router(order_router)
 app.include_router(agent_router)
+app.include_router(group_router)
 
 @app.get("/")
 async def root():

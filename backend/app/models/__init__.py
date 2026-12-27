@@ -9,3 +9,4 @@ from app.models.commerce import (
     OrderItem,
     OrderStatusHistory
 )
+from app.models.group import GroupOrder, GroupContribution
