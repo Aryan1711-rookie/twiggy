@@ -98,17 +98,19 @@ Use `--resume` to continue after a rate limit. The report is written to `eval_re
 
 ### Results
 
-_Not yet run. Fill in from the `summary` block of `eval_results.json`._
+From a 40-intent run of `run_evals_v2.py`.
 
 | Metric | Value |
 |---|---|
-| Model | |
-| Intents run | |
-| Task success rate | |
-| Constraint violations | |
-| Average tool calls | |
-| Average latency | |
-| Estimated cost | |
+| Model | openai/gpt-oss-120b, fallback openai/gpt-oss-20b (Groq) |
+| Intents run | 40 |
+| Task success rate | 52.5% (21/40) |
+| Constraint violations | 0 |
+| Average tool calls | 1.98 |
+| Average latency | 11.5 s |
+| Estimated cost | $0.041 (at $0.33 input, $0.71 output per million tokens) |
+
+7 of the 40 intents returned a server error (502) and are counted as failed. 21 of the 33 that got a reply passed (64%).
 
 ## Known limitations
 
